@@ -1,0 +1,498 @@
+/* =========================================================================
+   🎮 ผจญภัยฝึกเมาส์และพิมพ์ไทย — style.css
+   สไตล์: การ์ตูน พาสเทล Flat Design น่ารัก สำหรับเด็ก ป.1-3
+   ========================================================================= */
+
+/* ---------- ตัวแปรสี (ธีมพาสเทล) ---------- */
+:root {
+  --sky-1: #a8e0ff;
+  --sky-2: #d6f0ff;
+  --grass: #8ce99a;
+  --grass-dark: #5fbf6f;
+  --pink: #ffb3d1;
+  --pink-dark: #ff6fab;
+  --yellow: #ffe066;
+  --orange: #ffa94d;
+  --purple: #b197fc;
+  --purple-dark: #7c5cf0;
+  --red: #ff6b6b;
+  --white: #ffffff;
+  --ink: #3a3a5a;
+  --ink-soft: #6b6b8a;
+  --card: #ffffff;
+  --shadow: 0 6px 0 rgba(0,0,0,0.12), 0 10px 20px rgba(0,0,0,0.15);
+  --shadow-sm: 0 4px 0 rgba(0,0,0,0.12);
+  --radius: 22px;
+  --radius-sm: 14px;
+  --font: 'Baloo 2', 'Sarabun', 'Prompt', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ---------- รีเซ็ตพื้นฐาน ---------- */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 55%, var(--grass) 100%);
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* ---------- เลเยอร์เอฟเฟกต์เต็มจอ ---------- */
+#fxCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9000;
+}
+
+/* ---------- ตัวหุ้มเกม ---------- */
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.hidden { display: none !important; }
+
+/* =========================================================================
+   HUD (แถบสถานะตอนเล่น)
+   ========================================================================= */
+#hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(255,255,255,0.72);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  z-index: 50;
+  flex-wrap: wrap;
+}
+.hud-left, .hud-center, .hud-right { display: flex; align-items: center; gap: 10px; }
+.hud-item {
+  font-size: clamp(16px, 2.4vw, 22px);
+  font-weight: 800;
+  background: var(--white);
+  border-radius: 999px;
+  padding: 4px 14px;
+  box-shadow: var(--shadow-sm);
+  white-space: nowrap;
+}
+.hud-item.hearts { background: transparent; box-shadow: none; padding: 0; font-size: clamp(20px, 3vw, 28px); letter-spacing: 2px; }
+.hud-item.combo { background: linear-gradient(180deg, #fff3, #fff0), var(--orange); color: #fff; animation: comboPulse .4s ease; }
+@keyframes comboPulse { 0%{transform:scale(1);} 50%{transform:scale(1.25);} 100%{transform:scale(1);} }
+
+/* =========================================================================
+   ปุ่มพื้นฐาน
+   ========================================================================= */
+.btn {
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: clamp(18px, 2.6vw, 26px);
+  color: var(--white);
+  background: var(--purple);
+  border: none;
+  border-radius: var(--radius);
+  padding: 16px 28px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform .08s ease, filter .1s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.12);
+}
+.btn:active { transform: translateY(4px); box-shadow: var(--shadow-sm); }
+.btn:hover { filter: brightness(1.06); }
+.btn.big { font-size: clamp(22px, 3.4vw, 34px); padding: 22px 40px; width: 100%; max-width: 420px; }
+.btn.green { background: var(--grass-dark); }
+.btn.pink { background: var(--pink-dark); }
+.btn.yellow { background: var(--orange); }
+.btn.gray { background: #9aa0b5; }
+.btn.small { font-size: clamp(15px,2vw,20px); padding: 12px 20px; }
+.btn:disabled { filter: grayscale(0.6) brightness(0.9); cursor: not-allowed; opacity: .7; }
+
+.icon-btn, .floating-btn {
+  font-size: 24px;
+  background: var(--white);
+  border: none;
+  border-radius: 50%;
+  width: 46px; height: 46px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.icon-btn:active, .floating-btn:active { transform: translateY(3px); }
+.floating-btn {
+  position: fixed;
+  right: 14px; bottom: 14px;
+  z-index: 9500;
+  width: 54px; height: 54px;
+  font-size: 26px;
+}
+
+/* =========================================================================
+   หน้าจอทั่วไป
+   ========================================================================= */
+#screens { flex: 1; position: relative; overflow: hidden; }
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px;
+  overflow-y: auto;
+  animation: screenIn .35s ease;
+}
+@keyframes screenIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.screen-title {
+  font-size: clamp(26px, 5vw, 44px);
+  font-weight: 900;
+  color: var(--white);
+  text-shadow: 0 3px 0 var(--purple-dark), 0 6px 10px rgba(0,0,0,0.2);
+  margin: 6px 0 14px;
+  text-align: center;
+}
+.topbar {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.back-btn {
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 18px;
+  background: var(--white);
+  color: var(--ink);
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+.back-btn:active { transform: translateY(3px); }
+
+/* ---------- การ์ด ---------- */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+
+/* =========================================================================
+   หน้าเมนูหลัก (หมู่บ้านแฟนตาซี)
+   ========================================================================= */
+#menu-scene {
+  justify-content: flex-start;
+  background:
+    radial-gradient(circle at 20% 18%, #fff8 0 8%, transparent 9%),
+    radial-gradient(circle at 78% 12%, #fff7 0 6%, transparent 7%),
+    linear-gradient(180deg, var(--sky-1), var(--sky-2) 60%, var(--grass));
+}
+.village {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  height: 190px;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.hill {
+  position: absolute; bottom: 0; left: -5%; right: -5%; height: 90px;
+  background: var(--grass); border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: inset 0 6px 0 var(--grass-dark);
+}
+.house { position: absolute; bottom: 60px; font-size: 54px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.15)); }
+.cloud { position: absolute; font-size: 46px; opacity: .95; animation: floatX 12s linear infinite; }
+@keyframes floatX { from { transform: translateX(-40px);} to { transform: translateX(40px);} }
+.hero-cat {
+  position: absolute; bottom: 58px; left: 44%;
+  font-size: 64px;
+  animation: catWalk 2.4s ease-in-out infinite, catBob .6s ease-in-out infinite;
+  filter: drop-shadow(0 6px 4px rgba(0,0,0,.2));
+}
+@keyframes catWalk { 0%{left:12%;transform:scaleX(1);} 48%{left:74%;transform:scaleX(1);} 50%{transform:scaleX(-1);} 98%{left:12%;transform:scaleX(-1);} 100%{transform:scaleX(1);} }
+@keyframes catBob { 0%,100%{margin-bottom:0;} 50%{margin-bottom:8px;} }
+
+.game-logo {
+  font-size: clamp(26px, 6vw, 52px);
+  font-weight: 900;
+  text-align: center;
+  color: var(--white);
+  text-shadow: 0 3px 0 var(--pink-dark), 0 6px 0 var(--purple-dark), 0 10px 18px rgba(0,0,0,.25);
+  margin: 4px 0 2px;
+  line-height: 1.1;
+}
+.game-sub { text-align:center; font-weight:700; color: var(--ink-soft); margin-bottom: 14px; font-size: clamp(14px,2.5vw,20px);}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 640px;
+}
+.menu-grid .btn { width: 100%; }
+
+.player-strip {
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(255,255,255,.75);
+  border-radius: 999px; padding: 8px 18px; margin-bottom: 12px;
+  box-shadow: var(--shadow-sm); font-weight: 800; flex-wrap: wrap; justify-content: center;
+}
+.lvl-badge { background: var(--purple); color:#fff; border-radius:999px; padding: 3px 12px; }
+.exp-bar { width: 120px; height: 12px; background:#e6e6f0; border-radius:999px; overflow:hidden; }
+.exp-fill { height:100%; background: linear-gradient(90deg,var(--yellow),var(--orange)); transition: width .4s ease; }
+
+/* =========================================================================
+   แผนที่ผจญภัย (Level Map)
+   ========================================================================= */
+.map-wrap { width: 100%; max-width: 900px; flex: 1; }
+.map-path {
+  position: relative;
+  width: 100%;
+  min-height: 620px;
+  background:
+    linear-gradient(180deg, #cdeafd, #e8f8e0);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  padding: 10px;
+}
+.map-node {
+  position: absolute;
+  width: 84px; height: 84px;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  border: 5px solid #fff;
+  background: var(--purple);
+  color: #fff;
+  font-weight: 900;
+  font-size: 30px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform .1s ease;
+}
+.map-node:active { transform: translate(-50%,-50%) scale(.94); }
+.map-node.locked { background: #b8bccd; cursor: not-allowed; }
+.map-node.current { animation: nodePulse 1.1s ease-in-out infinite; }
+@keyframes nodePulse { 0%,100%{ box-shadow: var(--shadow);} 50%{ box-shadow: 0 0 0 8px rgba(255,224,102,.6), var(--shadow);} }
+.map-node .node-num { position:absolute; top:-10px; left:-10px; background:#fff; color:var(--ink); font-size:14px; width:26px;height:26px;border-radius:50%; display:flex;align-items:center;justify-content:center; box-shadow: var(--shadow-sm);}
+.map-node .node-stars { position:absolute; bottom:-16px; left:50%; transform:translateX(-50%); font-size:13px; white-space:nowrap; }
+.map-name { position:absolute; transform: translate(-50%, 20px); font-weight:800; font-size:13px; color:var(--ink); text-align:center; width:120px; text-shadow:0 1px 0 #fff; pointer-events:none;}
+.map-line { position:absolute; height:8px; background: repeating-linear-gradient(90deg,#fff 0 12px, transparent 12px 24px); transform-origin: left center; border-radius:999px; opacity:.85; }
+
+/* =========================================================================
+   กริดตัวเลือก (ตัวละคร / badge / achievement / shop)
+   ========================================================================= */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 1000px;
+  padding-bottom: 20px;
+}
+.tile {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  padding: 14px 10px;
+  text-align: center;
+  position: relative;
+  transition: transform .1s ease;
+}
+.tile.selectable { cursor: pointer; }
+.tile.selectable:active { transform: scale(.96); }
+.tile.selected { outline: 4px solid var(--orange); }
+.tile.locked { filter: grayscale(.8); opacity: .8; }
+.tile .emoji { font-size: 52px; display:block; line-height:1.1; }
+.tile .tile-name { font-weight: 800; margin-top: 6px; font-size: 15px; }
+.tile .tile-desc { font-size: 12px; color: var(--ink-soft); margin-top: 2px; min-height: 28px; }
+.tile .lock-tag { position:absolute; top:6px; right:8px; font-size: 18px; }
+.tile .price { margin-top: 8px; font-weight:800; color: var(--orange); }
+.tile .owned-tag { color: var(--grass-dark); font-weight: 800; margin-top: 8px; }
+.badge-earned { outline: 3px solid var(--yellow); }
+
+/* =========================================================================
+   สนามเล่นด่าน (playfield)
+   ========================================================================= */
+#playfield {
+  position: absolute; inset: 0;
+  overflow: hidden;
+}
+.pf-screen { position:absolute; inset:0; display:flex; flex-direction:column; }
+.pf-canvas { position:absolute; inset:0; width:100%; height:100%; }
+.pf-layer { position:absolute; inset:0; }
+
+/* วัตถุคลิกได้ (ผีเสื้อ/ลูกโป่ง/ฟอง ฯลฯ) */
+.clickable {
+  position: absolute;
+  font-size: 46px;
+  cursor: pointer;
+  user-select: none;
+  transform: translate(-50%,-50%);
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.2));
+  transition: transform .05s ease;
+}
+.clickable:active { transform: translate(-50%,-50%) scale(.8); }
+.clickable.bubble {
+  background: radial-gradient(circle at 35% 30%, #ffffffcc, #a8e0ff88 60%, #7ec8ff55);
+  border-radius: 50%;
+  width: 82px; height: 82px;
+  display:flex; align-items:center; justify-content:center;
+  font-weight: 900; font-size: 34px; color: var(--purple-dark);
+  border: 2px solid #ffffffaa;
+}
+
+/* คำ/ตัวอักษรเป้าหมายกลางจอ */
+.prompt-box {
+  align-self:center;
+  margin: 14px auto 0;
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 30px;
+  text-align: center;
+  z-index: 20;
+}
+.prompt-box .label { font-size: 15px; color: var(--ink-soft); font-weight:700; }
+.prompt-box .target { font-size: clamp(34px, 8vw, 64px); font-weight: 900; color: var(--purple-dark); letter-spacing: 2px; }
+.prompt-box .typed { font-size: clamp(24px, 5vw, 40px); font-weight: 800; color: var(--grass-dark); min-height: 1.2em; letter-spacing:2px; }
+.prompt-box .typed .cursor { animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* คีย์บอร์ดไทยจำลอง (โชว์ปุ่มเป้าหมาย) */
+.hint-key {
+  display:inline-block; background:var(--yellow); color:var(--ink);
+  border-radius:10px; padding:4px 12px; font-weight:900; font-size:22px;
+  box-shadow: var(--shadow-sm); margin: 4px;
+  animation: keyPop .3s ease;
+}
+@keyframes keyPop { from{transform:scale(.6);opacity:0;} to{transform:scale(1);opacity:1;} }
+
+/* input จับพิมพ์ (มองไม่เห็น แต่โฟกัสไว้) */
+.type-catcher { position:absolute; opacity:0; pointer-events:none; width:1px;height:1px; }
+
+/* Drag & Drop */
+.drag-item { position:absolute; font-size:52px; cursor:grab; transform:translate(-50%,-50%); touch-action:none; z-index:10; }
+.drag-item.dragging { cursor:grabbing; z-index:30; transform:translate(-50%,-50%) scale(1.15); }
+.basket {
+  position:absolute; bottom:20px; left:50%; transform:translateX(-50%);
+  font-size:90px; z-index:5;
+}
+.basket.over { animation: basketPop .3s ease; }
+@keyframes basketPop { 50%{ transform: translateX(-50%) scale(1.15);} }
+
+/* Maze */
+.maze-hint { text-align:center; font-weight:800; color:var(--ink); background:#fff9; border-radius:12px; padding:6px 14px; margin:8px auto; }
+
+/* floating score text */
+.float-score {
+  position:absolute; font-weight:900; font-size:28px; color:var(--orange);
+  pointer-events:none; text-shadow:0 2px 0 #fff; z-index:40;
+  animation: floatUp .9s ease forwards;
+}
+@keyframes floatUp { from{transform:translate(-50%,0);opacity:1;} to{transform:translate(-50%,-70px);opacity:0;} }
+
+/* =========================================================================
+   Modal (ผลด่าน / วงล้อ / ยืนยัน)
+   ========================================================================= */
+#modalRoot {
+  position: fixed; inset: 0; z-index: 9800;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(30,30,60,.55);
+  backdrop-filter: blur(3px);
+  padding: 18px;
+}
+.modal {
+  background: var(--card);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  padding: 26px;
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+  animation: modalPop .4s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes modalPop { from{transform:scale(.7);opacity:0;} to{transform:scale(1);opacity:1;} }
+.modal h2 { font-size: 30px; margin-bottom: 6px; }
+.modal .big-emoji { font-size: 72px; animation: catBob .6s ease-in-out infinite; }
+.result-row { display:flex; justify-content:space-around; margin: 16px 0; flex-wrap:wrap; gap:10px; }
+.result-row .stat { font-size: 22px; font-weight: 800; }
+.stars-earned { font-size: 44px; letter-spacing:6px; margin: 8px 0; }
+.modal-actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+
+/* วงล้อโชคดี */
+.wheel-wrap { position:relative; width: 260px; height: 260px; margin: 10px auto; }
+#wheelCanvas { width:100%; height:100%; transition: transform 4s cubic-bezier(.15,.9,.25,1); }
+.wheel-pointer { position:absolute; top:-6px; left:50%; transform:translateX(-50%); font-size:38px; z-index:5; }
+
+/* ---------- toast แจ้งเตือน (ปลดล็อก/สำเร็จ) ---------- */
+#toastRoot { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 9900; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+.toast {
+  background: var(--white); color: var(--ink);
+  border-radius: 999px; padding: 12px 22px; font-weight: 800;
+  box-shadow: var(--shadow); display:flex; gap:10px; align-items:center;
+  animation: toastIn .4s ease, toastOut .4s ease 2.6s forwards;
+  font-size: 17px;
+}
+@keyframes toastIn { from{transform:translateY(-30px);opacity:0;} to{transform:none;opacity:1;} }
+@keyframes toastOut { to{transform:translateY(-30px);opacity:0;} }
+
+/* ---------- วิธีเล่น ---------- */
+.howto { max-width: 700px; text-align: left; line-height: 1.7; font-size: 18px; }
+.howto li { margin: 8px 0; }
+.howto h3 { margin: 14px 0 6px; color: var(--purple-dark); }
+
+/* ---------- ตั้งค่า ---------- */
+.settings-list { width:100%; max-width: 480px; display:flex; flex-direction:column; gap:14px; }
+.setting-row { display:flex; align-items:center; justify-content:space-between; background:#fff; border-radius:var(--radius-sm); padding:14px 18px; box-shadow:var(--shadow-sm); font-weight:800; font-size:18px; }
+.switch { position:relative; width:60px; height:32px; }
+.switch input { display:none; }
+.switch .slider { position:absolute; inset:0; background:#ccc; border-radius:999px; transition:.2s; cursor:pointer; }
+.switch .slider::before { content:""; position:absolute; width:26px; height:26px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; box-shadow:0 2px 4px rgba(0,0,0,.2); }
+.switch input:checked + .slider { background: var(--grass-dark); }
+.switch input:checked + .slider::before { transform: translateX(28px); }
+
+/* ---------- ปุ่มเลือกความยาก ---------- */
+.seg { display:flex; gap:6px; background:#eee; border-radius:999px; padding:4px; }
+.seg button { border:none; background:transparent; font-family:var(--font); font-weight:800; padding:8px 14px; border-radius:999px; cursor:pointer; }
+.seg button.on { background: var(--purple); color:#fff; }
+
+/* =========================================================================
+   Responsive
+   ========================================================================= */
+@media (max-width: 640px) {
+  .village { height: 150px; }
+  .hero-cat { font-size: 50px; }
+  .map-path { min-height: 560px; }
+  .map-node { width: 70px; height: 70px; font-size: 26px; }
+}
+@media (min-width: 1280px) {
+  .menu-grid { max-width: 720px; }
+}
+
+/* ปิด animation ถ้าผู้ใช้ตั้งค่าลดการเคลื่อนไหว */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001s !important; }
+}

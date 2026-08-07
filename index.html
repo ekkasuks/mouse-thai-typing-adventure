@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7ec8ff" />
+  <title>🎮 ผจญภัยฝึกเมาส์และพิมพ์ไทย</title>
+  <!-- ใช้ฟอนต์ระบบเพื่อให้เปิดได้ทันทีบน GitHub Pages โดยไม่พึ่งอินเทอร์เน็ต
+       ถ้าต้องการฟอนต์เอง ให้เพิ่ม @font-face ใน style.css ชี้ไป assets/fonts/ -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ========== เลเยอร์เอฟเฟกต์ (particle/confetti/สายรุ้ง/ดาวตก) วางทับทั้งจอ ========== -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- ========== ตัวหุ้มเกมทั้งหมด ========== -->
+  <div id="app">
+
+    <!-- ---------- แถบสถานะด้านบน (โชว์เฉพาะตอนเล่นด่าน) ---------- -->
+    <header id="hud" class="hidden" aria-live="polite">
+      <div class="hud-left">
+        <span id="hudHearts" class="hud-item hearts" title="หัวใจ"></span>
+      </div>
+      <div class="hud-center">
+        <span class="hud-item" title="คะแนน">⭐ <b id="hudScore">0</b></span>
+        <span class="hud-item" title="เหรียญ">🪙 <b id="hudCoins">0</b></span>
+        <span id="hudCombo" class="hud-item combo hidden" title="คอมโบ">🔥 <b>x1</b></span>
+      </div>
+      <div class="hud-right">
+        <span id="hudTimerWrap" class="hud-item timer" title="เวลา">⏱ <b id="hudTimer">--</b></span>
+        <button id="btnPause" class="icon-btn" title="พัก" aria-label="พัก">⏸</button>
+      </div>
+    </header>
+
+    <!-- ---------- หน้าจอทั้งหมดถูกฉีดเข้า #screens โดย game.js ---------- -->
+    <main id="screens"></main>
+  </div>
+
+  <!-- ---------- ป๊อปอัปกลางจอ (ผลด่าน / วงล้อ / ยืนยัน) ---------- -->
+  <div id="modalRoot" class="hidden" aria-modal="true" role="dialog"></div>
+
+  <!-- ---------- ปุ่มเปิด/ปิดเสียงลอยมุมจอ ---------- -->
+  <button id="btnMute" class="floating-btn" title="เปิด/ปิดเสียง" aria-label="เปิดปิดเสียง">🔊</button>
+
+  <!-- โมดูลเรียงตามลำดับ dependency (classic script, ใช้ namespace App) -->
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
